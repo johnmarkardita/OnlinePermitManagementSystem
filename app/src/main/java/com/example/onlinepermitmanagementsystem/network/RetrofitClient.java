@@ -7,7 +7,9 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 public class RetrofitClient {
 
-    private static final String BASE_URL = "http://10.0.2.2:5000/"; // Localhost for Android Emulator
+    // Direct Supabase REST API Configuration (Runs 24/7 in the cloud for free)
+    private static final String BASE_URL = "https://vptzkzkcbuzsbrcaefyhn.supabase.co/rest/v1/";
+    private static final String SUPABASE_ANON_KEY = "sb_publishable_Elh2e6kzhz_nvBQcwzJo1g_2sr1Z-Rc";
     private static Retrofit retrofit;
 
     public static ApiService getApiService() {
@@ -16,6 +18,12 @@ public class RetrofitClient {
             logging.setLevel(HttpLoggingInterceptor.Level.BODY);
 
             OkHttpClient client = new OkHttpClient.Builder()
+                    .addInterceptor(chain -> chain.proceed(chain.request().newBuilder()
+                            .addHeader("apikey", SUPABASE_ANON_KEY)
+                            .addHeader("Authorization", "Bearer " + SUPABASE_ANON_KEY)
+                            .addHeader("Content-Type", "application/json")
+                            .addHeader("Prefer", "return=representation")
+                            .build()))
                     .addInterceptor(logging)
                     .build();
 
