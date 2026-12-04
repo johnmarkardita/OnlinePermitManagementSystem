@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Helmet & Mechanic/Inspector -->
+    <path
+        android:fillColor="#FF7043"
+        android:pathData="M24,8c-5.52,0 -10,4.48 -10,10v2h20v-2c0,-5.52 -4.48,-10 -10,-10z" />
+    <path
+        android:fillColor="#2962FF"
+        android:pathData="M24,22c-3.31,0 -6,2.69 -6,6v4h12v-4c0,-3.31 -2.69,-6 -6,-6z" />
+    <path
+        android:fillColor="#FFA726"
+        android:pathData="M32,24l4,4 -2,2 -4,-4 2,-2zm2,-8h4v8h-4z" />
+</vector>

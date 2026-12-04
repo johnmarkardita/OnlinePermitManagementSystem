@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp"
+    android:height="28dp"
+    android:viewportWidth="28"
+    android:viewportHeight="28">
+    <!-- Star Ribbon Badge -->
+    <path
+        android:fillColor="#FFC107"
+        android:pathData="M14,2L17.5,9H25L19,13.5L21,21L14,16.5L7,21L9,13.5L3,9H10.5L14,2Z" />
+    <path
+        android:fillColor="#FF3D00"
+        android:pathData="M14,16.5L18,26L14,24L10,26L14,16.5Z" />
+</vector>

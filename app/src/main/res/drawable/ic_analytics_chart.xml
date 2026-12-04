@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Chart / Analytics with nodes -->
+    <path
+        android:fillColor="#42A5F5"
+        android:pathData="M38,12l-10,12 -6,-6 -12,12v4h32V12z" />
+    <path
+        android:fillColor="#1E88E5"
+        android:pathData="M10,30l12,-12 6,6 10,-12 2,2 -12,14.4 -6,-6 -10,10 -2,-2.4z" />
+    <!-- Nodes -->
+    <path
+        android:fillColor="#FF7043"
+        android:pathData="M10,30m-3,0a3,3 0 1,0 6,0a3,3 0 1,0 -6,0M22,18m-3,0a3,3 0 1,0 6,0a3,3 0 1,0 -6,0M28,24m-3,0a3,3 0 1,0 6,0a3,3 0 1,0 -6,0M38,12m-3,0a3,3 0 1,0 6,0a3,3 0 1,0 -6,0" />
+</vector>

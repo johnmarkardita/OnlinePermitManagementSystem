@@ -1,0 +1,34 @@
+<resources>
+    <string name="app_name">Online Permit Management System</string>
+    <string name="lgu_title">City Government of Valencia</string>
+    <string name="lgu_subtitle">Valencia City, Bukidnon</string>
+    <string name="dashboard_title">Dashboard</string>
+    <string name="last_update">Last Update 25 Feb 2025</string>
+
+    <!-- Dashboard Tile Labels -->
+    <string name="tile_my_account">My Profile</string>
+    <string name="tile_inventory">Permit Records</string>
+    <string name="tile_search_inspector">Inspectors</string>
+    <string name="tile_request">New Request</string>
+    <string name="tile_analytics">Analytics</string>
+    <string name="tile_contact_us">Contact LGU</string>
+
+    <!-- Inspector Screen -->
+    <string name="search_hint">Search Inspector or Permit&#8230;</string>
+    <string name="nearby_location">Valencia Permit Office</string>
+    <string name="location_address">City Hall, Valencia City, Bukidnon</string>
+    <string name="inventory_category">Permit Services</string>
+    <string name="workplace_title">Workplace Portal</string>
+
+    <!-- Action Labels -->
+    <string name="action_schedule">Schedule</string>
+    <string name="action_progress">Progress</string>
+    <string name="action_invoice">Invoice</string>
+
+    <!-- Dialog Strings -->
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_mark_read">Mark all read</string>
+    <string name="close">Close</string>
+    <string name="submit">Submit Application</string>
+    <string name="cancel">Cancel</string>
+</resources>

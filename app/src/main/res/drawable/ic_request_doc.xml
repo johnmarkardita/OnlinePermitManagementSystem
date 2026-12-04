@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Scroll / Certificate -->
+    <path
+        android:fillColor="#AB47BC"
+        android:pathData="M28,8H14c-2.21,0 -4,1.79 -4,4v24c0,2.21 1.79,4 4,4h20c2.21,0 4,-1.79 4,-4V18l-10,-10zm-2,14h-8v-2h8v2zm4,-4h-12v-2h12v2zm0,-4h-12V12h12v2z" />
+    <path
+        android:fillColor="#7B1FA2"
+        android:pathData="M26,8v10h10L26,8z" />
+</vector>

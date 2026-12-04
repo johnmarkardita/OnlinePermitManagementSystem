@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Header & Navigation Bar -->
+    <color name="navy_primary">#0D157A</color>
+    <color name="navy_dark">#080E57</color>
+    <color name="navy_accent">#1C26B8</color>
+    <color name="navy_gradient_start">#0A1068</color>
+    <color name="navy_gradient_end">#141E9E</color>
+
+    <!-- Screen Background & Surfaces -->
+    <color name="screen_background">#EEF2FA</color>
+    <color name="card_surface">#FFFFFF</color>
+    <color name="card_stroke">#E2E7F3</color>
+
+    <!-- Typography -->
+    <color name="text_primary">#1D2238</color>
+    <color name="text_secondary">#8189A8</color>
+    <color name="text_light">#D0D5E5</color>
+    <color name="text_muted">#A0A6B8</color>
+
+    <!-- Accent Colors -->
+    <color name="accent_blue">#2F62FF</color>
+    <color name="accent_cyan">#00B0FF</color>
+    <color name="accent_green">#388E3C</color>
+    <color name="accent_green_light">#4CAF50</color>
+    <color name="accent_amber">#FFA000</color>
+    <color name="accent_amber_light">#FFB74D</color>
+    <color name="badge_gold">#FFC107</color>
+
+    <!-- Tile / Icon Background Tints -->
+    <color name="tile_bg_account">#EBF2FF</color>
+    <color name="tile_bg_inventory">#EAF8FF</color>
+    <color name="tile_bg_inspector">#FFF2EB</color>
+    <color name="tile_bg_request">#F3E8FF</color>
+    <color name="tile_bg_analytics">#E6F4EA</color>
+    <color name="tile_bg_contact">#FFF8E1</color>
+</resources>
