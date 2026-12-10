@@ -122,23 +122,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupDashboardActions() {
-        View btnNewRequest = findViewById(R.id.btn_dash_new_request);
-        View btnInspectors = findViewById(R.id.btn_dash_inspectors);
-        View btnAnalytics = findViewById(R.id.btn_dash_analytics);
         View btnPermits = findViewById(R.id.btn_dash_permits);
 
-        if (btnNewRequest != null) {
-            btnNewRequest.setOnClickListener(v -> showNewPermitRequestDialog());
-        }
-        if (btnInspectors != null) {
-            btnInspectors.setOnClickListener(v -> {
-                viewFlipper.setDisplayedChild(1);
-                showToast("City Inspector Directory");
-            });
-        }
-        if (btnAnalytics != null) {
-            btnAnalytics.setOnClickListener(v -> showAnalyticsDialog());
-        }
         if (btnPermits != null) {
             btnPermits.setOnClickListener(v -> showPermitProgressDialog());
         }
