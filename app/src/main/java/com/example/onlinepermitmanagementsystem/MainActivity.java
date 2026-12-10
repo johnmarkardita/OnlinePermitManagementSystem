@@ -120,37 +120,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupDashboardTiles() {
-        View tileAccount = findViewById(R.id.tile_account);
-        View tileInventory = findViewById(R.id.tile_inventory);
-        View tileInspectors = findViewById(R.id.tile_inspectors);
-        View tileRequest = findViewById(R.id.tile_request);
-        View tileAnalytics = findViewById(R.id.tile_analytics);
-        View tileContact = findViewById(R.id.tile_contact);
-
-        if (tileAccount != null) {
-            tileAccount.setOnClickListener(v -> showProfileDialog());
-        }
-        if (tileInventory != null) {
-            tileInventory.setOnClickListener(v -> {
-                viewFlipper.setDisplayedChild(2);
-                showToast("Viewing Valencia Permit Services");
-            });
-        }
-        if (tileInspectors != null) {
-            tileInspectors.setOnClickListener(v -> {
-                viewFlipper.setDisplayedChild(1);
-                showToast("Searching City Inspectors");
-            });
-        }
-        if (tileRequest != null) {
-            tileRequest.setOnClickListener(v -> showNewPermitRequestDialog());
-        }
-        if (tileAnalytics != null) {
-            tileAnalytics.setOnClickListener(v -> showAnalyticsDialog());
-        }
-        if (tileContact != null) {
-            tileContact.setOnClickListener(v -> showHelpDeskDialog());
-        }
+        // Tiles have been moved to the slide-out menu drawer (☰)
     }
 
     private void setupWorkplaceActions() {
