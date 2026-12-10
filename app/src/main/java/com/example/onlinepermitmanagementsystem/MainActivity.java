@@ -302,46 +302,25 @@ public class MainActivity extends AppCompatActivity {
             showProfileDialog();
         });
 
-        // 3. My Active Permit Applications
-        view.findViewById(R.id.menu_item_permits).setOnClickListener(v -> {
-            dialog.dismiss();
-            showPermitProgressDialog();
-        });
-
-        // 4. Submit New Permit Request
-        view.findViewById(R.id.menu_item_new_request).setOnClickListener(v -> {
-            dialog.dismiss();
-            showNewPermitRequestDialog();
-        });
-
-        // 5. City Inspector Directory
-        view.findViewById(R.id.menu_item_inspectors).setOnClickListener(v -> {
-            viewFlipper.setDisplayedChild(1);
-            EditText etSearch = findViewById(R.id.et_search_inspector);
-            if (etSearch != null) etSearch.requestFocus();
-            showToast("City Inspector Directory");
-            dialog.dismiss();
-        });
-
-        // 6. LGU Analytics Dashboard
+        // 3. LGU Analytics Dashboard
         view.findViewById(R.id.menu_item_analytics).setOnClickListener(v -> {
             dialog.dismiss();
             showAnalyticsDialog();
         });
 
-        // 7. App Settings & Preferences
+        // 4. App Settings & Preferences
         view.findViewById(R.id.menu_item_settings).setOnClickListener(v -> {
             dialog.dismiss();
             showSettingsDialog();
         });
 
-        // 8. LGU Help Desk & Hotline
+        // 5. LGU Help Desk & Hotline
         view.findViewById(R.id.menu_item_help).setOnClickListener(v -> {
             dialog.dismiss();
             showHelpDeskDialog();
         });
 
-        // 9. Sign Out
+        // 6. Sign Out
         View btnSignout = view.findViewById(R.id.menu_item_signout);
         if (btnSignout != null) {
             btnSignout.setOnClickListener(v -> {
