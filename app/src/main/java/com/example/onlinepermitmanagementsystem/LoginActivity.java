@@ -42,7 +42,6 @@ public class LoginActivity extends AppCompatActivity {
         etPassword = findViewById(R.id.et_login_password);
 
         Button btnSubmit = findViewById(R.id.btn_login_submit);
-        Button btnDemoCitizen = findViewById(R.id.btn_demo_citizen);
         Button btnDemoInspector = findViewById(R.id.btn_demo_inspector);
         Button btnDemoAdmin = findViewById(R.id.btn_demo_admin);
         TextView btnForgotPassword = findViewById(R.id.btn_forgot_password);
@@ -50,10 +49,6 @@ public class LoginActivity extends AppCompatActivity {
 
         if (btnSubmit != null) {
             btnSubmit.setOnClickListener(v -> performLogin());
-        }
-
-        if (btnDemoCitizen != null) {
-            btnDemoCitizen.setOnClickListener(v -> loginWithDemoAccount("juan.delacruz@valencia.gov.ph"));
         }
 
         if (btnDemoInspector != null) {
