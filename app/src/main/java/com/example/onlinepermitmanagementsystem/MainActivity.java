@@ -160,8 +160,7 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 for (int i = 0; i < history.length(); i++) {
                     try {
-                        final int index = i;
-                        JSONObject obj = history.getJSONObject(index);
+                        JSONObject obj = history.getJSONObject(i);
                         View itemView = LayoutInflater.from(this).inflate(R.layout.item_permit_history, containerHistory, false);
 
                         TextView tvBusiness = itemView.findViewById(R.id.tv_history_business);
@@ -192,17 +191,12 @@ public class MainActivity extends AppCompatActivity {
                             }
                         }
 
-                        // Clicking card lets you view/simulate status approval
+                        // Clicking card shows read-only application details for citizen
                         itemView.setOnClickListener(v -> {
                             new AlertDialog.Builder(this)
-                                    .setTitle("Permit Application Review")
-                                    .setMessage("Business: " + business + "\nType: " + permitType + "\nApp No: " + appNo + "\nCurrent Status: " + status + "\n\nWould you like to simulate LGU approval and mark this application as ACCEPTED?")
-                                    .setPositiveButton("Accept Application", (dialog, which) -> {
-                                        sessionManager.updatePermitStatus(index, "Accepted");
-                                        loadDashboardHistory();
-                                        showToast("Application for '" + business + "' has been ACCEPTED by Valencia LGU!");
-                                    })
-                                    .setNegativeButton("Close", null)
+                                    .setTitle("Permit Application Details")
+                                    .setMessage("Business Name: " + business + "\nPermit Type: " + permitType + "\nApplication No: " + appNo + "\nSubmitted On: " + date + "\nCurrent Status: " + status + "\n\n(Note: Permit applications are reviewed and processed by authorized LGU officers)")
+                                    .setPositiveButton("Close", null)
                                     .show();
                         });
 
