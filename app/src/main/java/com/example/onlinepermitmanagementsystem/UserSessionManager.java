@@ -36,6 +36,38 @@ public class UserSessionManager {
     public UserSessionManager(Context context) {
         this.context = context.getApplicationContext();
         this.pref = this.context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        seedDefaultApplicationsIfNeeded();
+    }
+
+    private void seedDefaultApplicationsIfNeeded() {
+        try {
+            SharedPreferences globalPref = context.getSharedPreferences("ValenciaPermitGlobalStore", Context.MODE_PRIVATE);
+            String historyStr = globalPref.getString("permitApplicationHistory", "[]");
+            JSONArray array = new JSONArray(historyStr);
+            if (array.length() == 0) {
+                JSONArray seeded = new JSONArray();
+
+                JSONObject obj1 = new JSONObject();
+                obj1.put("businessName", "Flores Meat Shop");
+                obj1.put("permitType", "Business Permit Renewal");
+                obj1.put("appNo", "VC-2025-50579");
+                obj1.put("date", "Today, 9:53 AM");
+                obj1.put("status", "Pending");
+                seeded.put(obj1);
+
+                JSONObject obj2 = new JSONObject();
+                obj2.put("businessName", "juan store");
+                obj2.put("permitType", "Building Construction Permit");
+                obj2.put("appNo", "VC-2025-22894");
+                obj2.put("date", "Today, 9:53 AM");
+                obj2.put("status", "Pending");
+                seeded.put(obj2);
+
+                globalPref.edit().putString("permitApplicationHistory", seeded.toString()).apply();
+            }
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
     }
 
     public void saveUserFullSession(String name, String email, String phone, String dob, String civilStatus,
