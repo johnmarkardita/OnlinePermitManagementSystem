@@ -169,6 +169,8 @@ public class LoginActivity extends AppCompatActivity {
 
         if (email.equalsIgnoreCase("admin@valenciacity.gov.ph") || role.toLowerCase().contains("admin") || role.toLowerCase().contains("administrator")) {
             intent = new Intent(this, AdminMainActivity.class);
+        } else if (email.contains("henry") || email.contains("inspector") || role.toLowerCase().contains("inspector")) {
+            intent = new Intent(this, InspectorMainActivity.class);
         } else {
             intent = new Intent(this, MainActivity.class);
         }
