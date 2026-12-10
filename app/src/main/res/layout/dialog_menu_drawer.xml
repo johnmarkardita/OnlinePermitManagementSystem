@@ -2,8 +2,8 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="@drawable/bg_rounded_card"
+    android:layout_height="match_parent"
+    android:background="@color/card_surface"
     android:orientation="vertical"
     android:padding="20dp">
 
@@ -13,6 +13,7 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
+        android:paddingTop="16dp"
         android:paddingBottom="4dp">
 
         <ImageView
@@ -34,7 +35,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/lgu_title"
                 android:textColor="@color/navy_primary"
-                android:textSize="19sp"
+                android:textSize="18sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -52,94 +53,109 @@
         android:layout_width="match_parent"
         android:layout_height="1.5dp"
         android:layout_marginTop="14dp"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="16dp"
         android:background="@color/card_stroke" />
 
-    <!-- Item 1: Citizen Portal Home -->
-    <TextView
-        android:id="@+id/menu_item_home"
+    <!-- Scrollable Menu Items -->
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:layout_marginBottom="4dp"
-        android:background="@drawable/bg_grid_tile"
-        android:drawablePadding="16dp"
-        android:gravity="center_vertical"
-        android:paddingStart="14dp"
-        android:paddingEnd="14dp"
-        android:text="🏛️ Valencia LGU Citizen Portal"
-        android:textColor="@color/navy_primary"
-        android:textSize="15sp"
-        android:textStyle="bold" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
 
-    <!-- Item 2: My Profile -->
-    <TextView
-        android:id="@+id/menu_item_profile"
-        android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:layout_marginBottom="4dp"
-        android:background="@drawable/bg_grid_tile"
-        android:drawablePadding="16dp"
-        android:gravity="center_vertical"
-        android:paddingStart="14dp"
-        android:paddingEnd="14dp"
-        android:text="👤 My Citizen Profile"
-        android:textColor="@color/navy_primary"
-        android:textSize="15sp"
-        android:textStyle="bold" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-    <!-- Item 3: Analytics -->
-    <TextView
-        android:id="@+id/menu_item_analytics"
-        android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:layout_marginBottom="4dp"
-        android:background="@drawable/bg_grid_tile"
-        android:drawablePadding="16dp"
-        android:gravity="center_vertical"
-        android:paddingStart="14dp"
-        android:paddingEnd="14dp"
-        android:text="📊 LGU Analytics Dashboard"
-        android:textColor="@color/navy_primary"
-        android:textSize="15sp"
-        android:textStyle="bold" />
+            <!-- Item 1: Citizen Portal Home -->
+            <TextView
+                android:id="@+id/menu_item_home"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_grid_tile"
+                android:drawablePadding="16dp"
+                android:gravity="center_vertical"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:text="🏛️ Valencia LGU Citizen Portal"
+                android:textColor="@color/navy_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
 
-    <!-- Item 4: Settings -->
-    <TextView
-        android:id="@+id/menu_item_settings"
-        android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:layout_marginBottom="4dp"
-        android:background="@drawable/bg_grid_tile"
-        android:drawablePadding="16dp"
-        android:gravity="center_vertical"
-        android:paddingStart="14dp"
-        android:paddingEnd="14dp"
-        android:text="⚙️ App Settings &amp; Preferences"
-        android:textColor="@color/navy_primary"
-        android:textSize="15sp"
-        android:textStyle="bold" />
+            <!-- Item 2: My Profile -->
+            <TextView
+                android:id="@+id/menu_item_profile"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_grid_tile"
+                android:drawablePadding="16dp"
+                android:gravity="center_vertical"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:text="👤 My Citizen Profile"
+                android:textColor="@color/navy_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
 
-    <!-- Item 5: Help Desk -->
-    <TextView
-        android:id="@+id/menu_item_help"
-        android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:layout_marginBottom="8dp"
-        android:background="@drawable/bg_grid_tile"
-        android:drawablePadding="16dp"
-        android:gravity="center_vertical"
-        android:paddingStart="14dp"
-        android:paddingEnd="14dp"
-        android:text="📞 LGU Help Desk &amp; Hotline"
-        android:textColor="@color/navy_primary"
-        android:textSize="15sp"
-        android:textStyle="bold" />
+            <!-- Item 3: Analytics -->
+            <TextView
+                android:id="@+id/menu_item_analytics"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_grid_tile"
+                android:drawablePadding="16dp"
+                android:gravity="center_vertical"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:text="📊 LGU Analytics Dashboard"
+                android:textColor="@color/navy_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <!-- Item 4: Settings -->
+            <TextView
+                android:id="@+id/menu_item_settings"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_grid_tile"
+                android:drawablePadding="16dp"
+                android:gravity="center_vertical"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:text="⚙️ App Settings &amp; Preferences"
+                android:textColor="@color/navy_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <!-- Item 5: Help Desk -->
+            <TextView
+                android:id="@+id/menu_item_help"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_grid_tile"
+                android:drawablePadding="16dp"
+                android:gravity="center_vertical"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:text="📞 LGU Help Desk &amp; Hotline"
+                android:textColor="@color/navy_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+    </ScrollView>
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1.5dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="8dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="12dp"
         android:background="@color/card_stroke" />
 
     <!-- Item 6: Sign Out -->
@@ -147,6 +163,7 @@
         android:id="@+id/menu_item_signout"
         android:layout_width="match_parent"
         android:layout_height="50dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/bg_amber_banner"
         android:drawablePadding="16dp"
         android:gravity="center_vertical"
