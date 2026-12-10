@@ -198,12 +198,26 @@ public class UserSessionManager {
                 obj.put("permitType", getSubmittedPermitType());
                 obj.put("appNo", getSubmittedAppNo());
                 obj.put("date", getSubmittedDate());
-                obj.put("status", "Under Review");
+                obj.put("status", "Pending");
                 array.put(obj);
             }
             return array;
         } catch (JSONException e) {
             return new JSONArray();
+        }
+    }
+
+    public void updatePermitStatus(int index, String newStatus) {
+        try {
+            String historyStr = pref.getString("permitApplicationHistory", "[]");
+            JSONArray array = new JSONArray(historyStr);
+            if (index >= 0 && index < array.length()) {
+                JSONObject obj = array.getJSONObject(index);
+                obj.put("status", newStatus);
+                pref.edit().putString("permitApplicationHistory", array.toString()).apply();
+            }
+        } catch (JSONException e) {
+            e.printStackTrace();
         }
     }
 

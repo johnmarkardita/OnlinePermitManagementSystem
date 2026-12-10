@@ -158,7 +158,8 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 for (int i = 0; i < history.length(); i++) {
                     try {
-                        JSONObject obj = history.getJSONObject(i);
+                        final int index = i;
+                        JSONObject obj = history.getJSONObject(index);
                         View itemView = LayoutInflater.from(this).inflate(R.layout.item_permit_history, containerHistory, false);
 
                         TextView tvBusiness = itemView.findViewById(R.id.tv_history_business);
@@ -167,11 +168,41 @@ public class MainActivity extends AppCompatActivity {
                         TextView tvDate = itemView.findViewById(R.id.tv_history_date);
                         TextView tvStatus = itemView.findViewById(R.id.tv_history_status);
 
-                        if (tvBusiness != null) tvBusiness.setText(obj.optString("businessName", "Business"));
-                        if (tvType != null) tvType.setText(obj.optString("permitType", "Permit"));
-                        if (tvAppNo != null) tvAppNo.setText("App No: " + obj.optString("appNo", "VC-2025-000"));
-                        if (tvDate != null) tvDate.setText("Submitted: " + obj.optString("date", "Just now"));
-                        if (tvStatus != null) tvStatus.setText(obj.optString("status", "Pending"));
+                        String business = obj.optString("businessName", "Business");
+                        String permitType = obj.optString("permitType", "Permit");
+                        String appNo = obj.optString("appNo", "VC-2025-000");
+                        String date = obj.optString("date", "Just now");
+                        String status = obj.optString("status", "Pending");
+
+                        if (tvBusiness != null) tvBusiness.setText(business);
+                        if (tvType != null) tvType.setText(permitType);
+                        if (tvAppNo != null) tvAppNo.setText("App No: " + appNo);
+                        if (tvDate != null) tvDate.setText("Submitted: " + date);
+
+                        if (tvStatus != null) {
+                            tvStatus.setText(status);
+                            if (status.equalsIgnoreCase("Accepted") || status.equalsIgnoreCase("Approved")) {
+                                tvStatus.setBackgroundResource(R.drawable.bg_green_banner);
+                                tvStatus.setTextColor(getResources().getColor(R.color.accent_green));
+                            } else {
+                                tvStatus.setBackgroundResource(R.drawable.bg_amber_banner);
+                                tvStatus.setTextColor(getResources().getColor(R.color.navy_primary));
+                            }
+                        }
+
+                        // Clicking card lets you view/simulate status approval
+                        itemView.setOnClickListener(v -> {
+                            new AlertDialog.Builder(this)
+                                    .setTitle("Permit Application Review")
+                                    .setMessage("Business: " + business + "\nType: " + permitType + "\nApp No: " + appNo + "\nCurrent Status: " + status + "\n\nWould you like to simulate LGU approval and mark this application as ACCEPTED?")
+                                    .setPositiveButton("Accept Application", (dialog, which) -> {
+                                        sessionManager.updatePermitStatus(index, "Accepted");
+                                        loadDashboardHistory();
+                                        showToast("Application for '" + business + "' has been ACCEPTED by Valencia LGU!");
+                                    })
+                                    .setNegativeButton("Close", null)
+                                    .show();
+                        });
 
                         containerHistory.addView(itemView);
                     } catch (Exception e) {
