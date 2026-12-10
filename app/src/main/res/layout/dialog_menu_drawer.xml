@@ -55,7 +55,7 @@
     <TextView
         android:id="@+id/menu_item_home"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
+        android:layout_height="48dp"
         android:background="?attr/selectableItemBackground"
         android:drawablePadding="16dp"
         android:gravity="center_vertical"
@@ -66,11 +66,26 @@
         android:textSize="14sp"
         android:textStyle="bold" />
 
-    <!-- Item 2: Permit Records -->
+    <!-- Item 2: My Profile -->
+    <TextView
+        android:id="@+id/menu_item_profile"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackground"
+        android:drawablePadding="16dp"
+        android:gravity="center_vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:text="👤 My Citizen Profile"
+        android:textColor="@color/text_primary"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <!-- Item 3: Permit Records -->
     <TextView
         android:id="@+id/menu_item_permits"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
+        android:layout_height="48dp"
         android:background="?attr/selectableItemBackground"
         android:drawablePadding="16dp"
         android:gravity="center_vertical"
@@ -81,11 +96,26 @@
         android:textSize="14sp"
         android:textStyle="bold" />
 
-    <!-- Item 3: Inspector Verification -->
+    <!-- Item 4: New Request -->
+    <TextView
+        android:id="@+id/menu_item_new_request"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackground"
+        android:drawablePadding="16dp"
+        android:gravity="center_vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:text="📝 Submit New Permit Request"
+        android:textColor="@color/text_primary"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <!-- Item 5: Inspector Directory -->
     <TextView
         android:id="@+id/menu_item_inspectors"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
+        android:layout_height="48dp"
         android:background="?attr/selectableItemBackground"
         android:drawablePadding="16dp"
         android:gravity="center_vertical"
@@ -96,11 +126,26 @@
         android:textSize="14sp"
         android:textStyle="bold" />
 
-    <!-- Item 4: Settings -->
+    <!-- Item 6: Analytics -->
+    <TextView
+        android:id="@+id/menu_item_analytics"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackground"
+        android:drawablePadding="16dp"
+        android:gravity="center_vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:text="📊 LGU Analytics Dashboard"
+        android:textColor="@color/text_primary"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <!-- Item 7: Settings -->
     <TextView
         android:id="@+id/menu_item_settings"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
+        android:layout_height="48dp"
         android:background="?attr/selectableItemBackground"
         android:drawablePadding="16dp"
         android:gravity="center_vertical"
@@ -111,11 +156,11 @@
         android:textSize="14sp"
         android:textStyle="bold" />
 
-    <!-- Item 5: Help Desk -->
+    <!-- Item 8: Help Desk -->
     <TextView
         android:id="@+id/menu_item_help"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
+        android:layout_height="48dp"
         android:background="?attr/selectableItemBackground"
         android:drawablePadding="16dp"
         android:gravity="center_vertical"
@@ -133,11 +178,11 @@
         android:layout_marginBottom="8dp"
         android:background="@color/card_stroke" />
 
-    <!-- Item 6: Sign Out -->
+    <!-- Item 9: Sign Out -->
     <TextView
         android:id="@+id/menu_item_signout"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
+        android:layout_height="48dp"
         android:background="?attr/selectableItemBackground"
         android:drawablePadding="16dp"
         android:gravity="center_vertical"

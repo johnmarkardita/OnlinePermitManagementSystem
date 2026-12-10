@@ -236,13 +236,25 @@ public class MainActivity extends AppCompatActivity {
             dialog.dismiss();
         });
 
-        // 2. My Active Permit Applications
+        // 2. My Citizen Profile
+        view.findViewById(R.id.menu_item_profile).setOnClickListener(v -> {
+            dialog.dismiss();
+            showProfileDialog();
+        });
+
+        // 3. My Active Permit Applications
         view.findViewById(R.id.menu_item_permits).setOnClickListener(v -> {
             dialog.dismiss();
             showPermitProgressDialog();
         });
 
-        // 3. City Inspector Directory
+        // 4. Submit New Permit Request
+        view.findViewById(R.id.menu_item_new_request).setOnClickListener(v -> {
+            dialog.dismiss();
+            showNewPermitRequestDialog();
+        });
+
+        // 5. City Inspector Directory
         view.findViewById(R.id.menu_item_inspectors).setOnClickListener(v -> {
             viewFlipper.setDisplayedChild(1);
             EditText etSearch = findViewById(R.id.et_search_inspector);
@@ -251,19 +263,25 @@ public class MainActivity extends AppCompatActivity {
             dialog.dismiss();
         });
 
-        // 4. App Settings & Preferences
+        // 6. LGU Analytics Dashboard
+        view.findViewById(R.id.menu_item_analytics).setOnClickListener(v -> {
+            dialog.dismiss();
+            showAnalyticsDialog();
+        });
+
+        // 7. App Settings & Preferences
         view.findViewById(R.id.menu_item_settings).setOnClickListener(v -> {
             dialog.dismiss();
             showSettingsDialog();
         });
 
-        // 5. LGU Help Desk & Hotline
+        // 8. LGU Help Desk & Hotline
         view.findViewById(R.id.menu_item_help).setOnClickListener(v -> {
             dialog.dismiss();
             showHelpDeskDialog();
         });
 
-        // 6. Sign Out
+        // 9. Sign Out
         View btnSignout = view.findViewById(R.id.menu_item_signout);
         if (btnSignout != null) {
             btnSignout.setOnClickListener(v -> {
