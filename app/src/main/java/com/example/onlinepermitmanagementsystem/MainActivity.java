@@ -60,7 +60,7 @@ public class MainActivity extends AppCompatActivity {
         setupHeaderDashboardSubtitle();
         setupInspectorRecyclerView();
         setupHeaderActions();
-        setupDashboardTiles();
+        setupDashboardActions();
         setupWorkplaceActions();
         setupNavigation();
     }
@@ -119,8 +119,67 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void setupDashboardTiles() {
-        // Tiles have been moved to the slide-out menu drawer (☰)
+    private void setupDashboardActions() {
+        View btnNewRequest = findViewById(R.id.btn_dash_new_request);
+        View btnInspectors = findViewById(R.id.btn_dash_inspectors);
+        View btnAnalytics = findViewById(R.id.btn_dash_analytics);
+        View btnPermits = findViewById(R.id.btn_dash_permits);
+
+        if (btnNewRequest != null) {
+            btnNewRequest.setOnClickListener(v -> showNewPermitRequestDialog());
+        }
+        if (btnInspectors != null) {
+            btnInspectors.setOnClickListener(v -> {
+                viewFlipper.setDisplayedChild(1);
+                showToast("City Inspector Directory");
+            });
+        }
+        if (btnAnalytics != null) {
+            btnAnalytics.setOnClickListener(v -> showAnalyticsDialog());
+        }
+        if (btnPermits != null) {
+            btnPermits.setOnClickListener(v -> showPermitProgressDialog());
+        }
+
+        loadDashboardHistory();
+    }
+
+    private void loadDashboardHistory() {
+        LinearLayout containerHistory = findViewById(R.id.container_dashboard_history);
+        if (containerHistory != null && sessionManager != null) {
+            containerHistory.removeAllViews();
+            JSONArray history = sessionManager.getPermitHistory();
+            if (history.length() == 0) {
+                TextView tvEmpty = new TextView(this);
+                tvEmpty.setText("No permit applications submitted yet.");
+                tvEmpty.setTextColor(getResources().getColor(R.color.text_secondary));
+                tvEmpty.setPadding(8, 8, 8, 8);
+                containerHistory.addView(tvEmpty);
+            } else {
+                for (int i = 0; i < history.length(); i++) {
+                    try {
+                        JSONObject obj = history.getJSONObject(i);
+                        View itemView = LayoutInflater.from(this).inflate(R.layout.item_permit_history, containerHistory, false);
+
+                        TextView tvBusiness = itemView.findViewById(R.id.tv_history_business);
+                        TextView tvType = itemView.findViewById(R.id.tv_history_type);
+                        TextView tvAppNo = itemView.findViewById(R.id.tv_history_appno);
+                        TextView tvDate = itemView.findViewById(R.id.tv_history_date);
+                        TextView tvStatus = itemView.findViewById(R.id.tv_history_status);
+
+                        if (tvBusiness != null) tvBusiness.setText(obj.optString("businessName", "Business"));
+                        if (tvType != null) tvType.setText(obj.optString("permitType", "Permit"));
+                        if (tvAppNo != null) tvAppNo.setText("App No: " + obj.optString("appNo", "VC-2025-000"));
+                        if (tvDate != null) tvDate.setText("Submitted: " + obj.optString("date", "Just now"));
+                        if (tvStatus != null) tvStatus.setText(obj.optString("status", "Pending"));
+
+                        containerHistory.addView(itemView);
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                }
+            }
+        }
     }
 
     private void setupWorkplaceActions() {
@@ -495,6 +554,7 @@ public class MainActivity extends AppCompatActivity {
                         sessionManager.addPermitApplication(business, permitType, appNo, "Just now", "Pending");
                     }
                     showToast("Application for '" + business + "' submitted successfully!");
+                    loadDashboardHistory();
                     dialog.dismiss();
                     showPermitProgressDialog();
                 }
