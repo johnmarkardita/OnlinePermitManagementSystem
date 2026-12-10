@@ -21,7 +21,7 @@ import org.json.JSONObject;
 public class InspectorMainActivity extends AppCompatActivity {
 
     private UserSessionManager sessionManager;
-    private LinearLayout containerQueue;
+    private LinearLayout containerQueue, containerHistory;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,6 +39,7 @@ public class InspectorMainActivity extends AppCompatActivity {
         });
 
         containerQueue = findViewById(R.id.container_inspector_queue);
+        containerHistory = findViewById(R.id.container_inspector_history);
 
         findViewById(R.id.btn_inspector_logout).setOnClickListener(v -> performSignOut());
         findViewById(R.id.btn_inspector_menu).setOnClickListener(v -> showToast("City Inspector Portal • Field Inspection Unit"));
@@ -75,13 +76,13 @@ public class InspectorMainActivity extends AppCompatActivity {
         if (tvScheduled != null) tvScheduled.setText(String.valueOf(activeCount));
         if (tvCompleted != null) tvCompleted.setText(String.valueOf(completedCount));
 
+        // 1. Populate Active Queue
         for (int i = 0; i < history.length(); i++) {
             try {
                 final int index = i;
                 JSONObject obj = history.getJSONObject(index);
                 String status = obj.optString("status", "Pending");
 
-                // Skip if already accepted, approved, or passed inspection
                 if (status.equalsIgnoreCase("Accepted") ||
                     status.equalsIgnoreCase("Approved") ||
                     status.equalsIgnoreCase("Inspected - Passed")) {
@@ -137,6 +138,60 @@ public class InspectorMainActivity extends AppCompatActivity {
             tvEmpty.setTextColor(getResources().getColor(R.color.text_secondary));
             tvEmpty.setPadding(16, 16, 16, 16);
             containerQueue.addView(tvEmpty);
+        }
+
+        // 2. Populate Completed History
+        if (containerHistory != null) {
+            containerHistory.removeAllViews();
+            int historyCount = 0;
+            for (int i = 0; i < history.length(); i++) {
+                try {
+                    JSONObject obj = history.getJSONObject(i);
+                    String status = obj.optString("status", "Pending");
+
+                    if (!status.equalsIgnoreCase("Accepted") &&
+                        !status.equalsIgnoreCase("Approved") &&
+                        !status.equalsIgnoreCase("Inspected - Passed")) {
+                        continue;
+                    }
+
+                    historyCount++;
+                    View itemView = LayoutInflater.from(this).inflate(R.layout.item_permit_history, containerHistory, false);
+
+                    TextView tvBusiness = itemView.findViewById(R.id.tv_history_business);
+                    TextView tvType = itemView.findViewById(R.id.tv_history_type);
+                    TextView tvAppNo = itemView.findViewById(R.id.tv_history_appno);
+                    TextView tvDate = itemView.findViewById(R.id.tv_history_date);
+                    TextView tvStatus = itemView.findViewById(R.id.tv_history_status);
+
+                    String business = obj.optString("businessName", "Business");
+                    String permitType = obj.optString("permitType", "Permit");
+                    String appNo = obj.optString("appNo", "VC-2025-000");
+                    String date = obj.optString("date", "Just now");
+
+                    if (tvBusiness != null) tvBusiness.setText(business);
+                    if (tvType != null) tvType.setText(permitType);
+                    if (tvAppNo != null) tvAppNo.setText("App No: " + appNo);
+                    if (tvDate != null) tvDate.setText("Submitted: " + date);
+                    if (tvStatus != null) {
+                        tvStatus.setText(status);
+                        tvStatus.setBackgroundResource(R.drawable.bg_green_banner);
+                        tvStatus.setTextColor(getResources().getColor(R.color.accent_green));
+                    }
+
+                    containerHistory.addView(itemView);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+
+            if (historyCount == 0) {
+                TextView tvEmpty = new TextView(this);
+                tvEmpty.setText("No completed inspection history yet.");
+                tvEmpty.setTextColor(getResources().getColor(R.color.text_secondary));
+                tvEmpty.setPadding(16, 16, 16, 16);
+                containerHistory.addView(tvEmpty);
+            }
         }
     }
 

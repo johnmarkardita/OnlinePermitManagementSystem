@@ -208,6 +208,24 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
 
+            <!-- Section Header: Completed / Accepted History -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="8dp"
+                android:text="Completed / Accepted Inspection History"
+                android:textColor="@color/navy_primary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <!-- Container for Inspector History -->
+            <LinearLayout
+                android:id="@+id/container_inspector_history"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
         </LinearLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
