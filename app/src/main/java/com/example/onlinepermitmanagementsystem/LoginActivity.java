@@ -78,26 +78,30 @@ public class LoginActivity extends AppCompatActivity {
 
     private void loginWithDemoAccount(String demoEmail) {
         UserAccount account = databaseManager.getAccount(demoEmail);
+        if (account == null && demoEmail.equals("admin@valenciacity.gov.ph")) {
+            account = new UserAccount(
+                    "Valencia Super Administrator",
+                    "admin@valenciacity.gov.ph",
+                    "+63 917 000 0000",
+                    "Jan 01, 1980",
+                    "Single",
+                    "Super Administrator",
+                    "VC-ADMIN-001",
+                    "Valencia City Hall, Poblacion, Valencia City",
+                    "LGU Administration Office",
+                    "City Hall, Valencia City",
+                    "000-000-000-000",
+                    "LGU-2025-000",
+                    "TC-2025-00000",
+                    "admin123"
+            );
+            databaseManager.saveAccount(account);
+        }
+
         if (account != null) {
             if (etEmail != null) etEmail.setText(account.getEmail());
             if (etPassword != null) etPassword.setText(account.getPassword());
-
-            sessionManager.saveUserFullSession(
-                    account.getFullName(),
-                    account.getEmail(),
-                    account.getPhone(),
-                    account.getDob(),
-                    account.getCivilStatus(),
-                    account.getRole(),
-                    account.getCitizenId(),
-                    account.getAddress(),
-                    account.getBusinessName(),
-                    account.getBusinessLocation(),
-                    account.getTin(),
-                    account.getDti(),
-                    account.getTaxClearance()
-            );
-            navigateToDashboard(account.getFullName());
+            Toast.makeText(this, "Filled credentials. Click Sign In to continue.", Toast.LENGTH_SHORT).show();
         }
     }
 
