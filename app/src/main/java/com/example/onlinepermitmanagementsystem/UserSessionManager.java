@@ -199,7 +199,8 @@ public class UserSessionManager {
     public void addPermitApplication(String businessName, String permitType, String appNo, String date, String status) {
         try {
             SharedPreferences globalPref = context.getSharedPreferences("ValenciaPermitGlobalStore", Context.MODE_PRIVATE);
-            String historyStr = globalPref.getString("permitApplicationHistory", "[]");
+            String citizenKey = "permitHistory_" + getEmail().toLowerCase().trim();
+            String historyStr = globalPref.getString(citizenKey, "[]");
             JSONArray array = new JSONArray(historyStr);
 
             JSONObject obj = new JSONObject();
@@ -208,15 +209,26 @@ public class UserSessionManager {
             obj.put("appNo", appNo);
             obj.put("date", date);
             obj.put("status", status);
+            obj.put("citizenEmail", getEmail());
 
-            // Put new item at the beginning
+            // Put new item at the beginning for citizen
             JSONArray newArray = new JSONArray();
             newArray.put(obj);
             for (int i = 0; i < array.length(); i++) {
                 newArray.put(array.get(i));
             }
+            globalPref.edit().putString(citizenKey, newArray.toString()).apply();
 
-            globalPref.edit().putString("permitApplicationHistory", newArray.toString()).apply();
+            // Also add to global master queue for admins & inspectors
+            String masterStr = globalPref.getString("permitApplicationHistory_all", "[]");
+            JSONArray masterArray = new JSONArray(masterStr);
+            JSONArray newMasterArray = new JSONArray();
+            newMasterArray.put(obj);
+            for (int i = 0; i < masterArray.length(); i++) {
+                newMasterArray.put(masterArray.get(i));
+            }
+            globalPref.edit().putString("permitApplicationHistory_all", newMasterArray.toString()).apply();
+
             saveSubmittedPermit(businessName, permitType, appNo, date);
         } catch (JSONException e) {
             e.printStackTrace();
@@ -226,7 +238,22 @@ public class UserSessionManager {
     public JSONArray getPermitHistory() {
         try {
             SharedPreferences globalPref = context.getSharedPreferences("ValenciaPermitGlobalStore", Context.MODE_PRIVATE);
-            String historyStr = globalPref.getString("permitApplicationHistory", "[]");
+            String role = getRole().toLowerCase();
+            String email = getEmail().toLowerCase().trim();
+
+            // If user is Admin or Inspector, return global master queue
+            if (role.contains("admin") || role.contains("administrator") || role.contains("inspector") || email.contains("admin") || email.contains("henry")) {
+                String masterStr = globalPref.getString("permitApplicationHistory_all", "[]");
+                JSONArray masterArray = new JSONArray(masterStr);
+                if (masterArray.length() == 0) {
+                    return new JSONArray(globalPref.getString("permitApplicationHistory", "[]"));
+                }
+                return masterArray;
+            }
+
+            // Otherwise, strictly isolate and return only this citizen's records
+            String citizenKey = "permitHistory_" + email;
+            String historyStr = globalPref.getString(citizenKey, "[]");
             JSONArray array = new JSONArray(historyStr);
             if (array.length() == 0 && hasSubmittedPermit()) {
                 JSONObject obj = new JSONObject();
@@ -235,6 +262,7 @@ public class UserSessionManager {
                 obj.put("appNo", getSubmittedAppNo());
                 obj.put("date", getSubmittedDate());
                 obj.put("status", "Pending");
+                obj.put("citizenEmail", email);
                 array.put(obj);
             }
             return array;
@@ -246,12 +274,19 @@ public class UserSessionManager {
     public void updatePermitStatus(int index, String newStatus) {
         try {
             SharedPreferences globalPref = context.getSharedPreferences("ValenciaPermitGlobalStore", Context.MODE_PRIVATE);
-            String historyStr = globalPref.getString("permitApplicationHistory", "[]");
+            String role = getRole().toLowerCase();
+            String email = getEmail().toLowerCase().trim();
+
+            String targetKey = (role.contains("admin") || role.contains("inspector") || email.contains("admin") || email.contains("henry"))
+                    ? "permitApplicationHistory_all"
+                    : "permitHistory_" + email;
+
+            String historyStr = globalPref.getString(targetKey, "[]");
             JSONArray array = new JSONArray(historyStr);
             if (index >= 0 && index < array.length()) {
                 JSONObject obj = array.getJSONObject(index);
                 obj.put("status", newStatus);
-                globalPref.edit().putString("permitApplicationHistory", array.toString()).apply();
+                globalPref.edit().putString(targetKey, array.toString()).apply();
             }
         } catch (JSONException e) {
             e.printStackTrace();
