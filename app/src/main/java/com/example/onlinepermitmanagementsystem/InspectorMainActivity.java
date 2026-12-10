@@ -51,60 +51,71 @@ public class InspectorMainActivity extends AppCompatActivity {
         containerQueue.removeAllViews();
 
         JSONArray history = sessionManager.getPermitHistory();
-        if (history.length() == 0) {
+        int activeCount = 0;
+
+        for (int i = 0; i < history.length(); i++) {
+            try {
+                final int index = i;
+                JSONObject obj = history.getJSONObject(index);
+                String status = obj.optString("status", "Pending");
+
+                // Skip if already accepted, approved, or passed inspection
+                if (status.equalsIgnoreCase("Accepted") ||
+                    status.equalsIgnoreCase("Approved") ||
+                    status.equalsIgnoreCase("Inspected - Passed")) {
+                    continue;
+                }
+
+                activeCount++;
+                View itemView = LayoutInflater.from(this).inflate(R.layout.item_permit_history, containerQueue, false);
+
+                TextView tvBusiness = itemView.findViewById(R.id.tv_history_business);
+                TextView tvType = itemView.findViewById(R.id.tv_history_type);
+                TextView tvAppNo = itemView.findViewById(R.id.tv_history_appno);
+                TextView tvDate = itemView.findViewById(R.id.tv_history_date);
+                TextView tvStatus = itemView.findViewById(R.id.tv_history_status);
+
+                String business = obj.optString("businessName", "Business");
+                String permitType = obj.optString("permitType", "Permit");
+                String appNo = obj.optString("appNo", "VC-2025-000");
+                String date = obj.optString("date", "Just now");
+
+                if (tvBusiness != null) tvBusiness.setText(business);
+                if (tvType != null) tvType.setText(permitType);
+                if (tvAppNo != null) tvAppNo.setText("App No: " + appNo);
+                if (tvDate != null) tvDate.setText("Submitted: " + date);
+                if (tvStatus != null) tvStatus.setText("Inspection: " + status);
+
+                itemView.setOnClickListener(v -> {
+                    new AlertDialog.Builder(this)
+                            .setTitle("Site Inspection Review")
+                            .setMessage("Establishment: " + business + "\nType: " + permitType + "\nApp No: " + appNo + "\n\nMark inspection result:")
+                            .setPositiveButton("Pass & Certify", (dialog, which) -> {
+                                sessionManager.updatePermitStatus(index, "Inspected - Passed");
+                                loadInspectorQueue();
+                                showToast("Site inspection for '" + business + "' certified as PASSED!");
+                            })
+                            .setNegativeButton("Require Re-Inspection", (dialog, which) -> {
+                                sessionManager.updatePermitStatus(index, "Re-Inspection Needed");
+                                loadInspectorQueue();
+                                showToast("Marked as requiring re-inspection.");
+                            })
+                            .setNeutralButton("Cancel", null)
+                            .show();
+                });
+
+                containerQueue.addView(itemView);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+
+        if (activeCount == 0) {
             TextView tvEmpty = new TextView(this);
             tvEmpty.setText("No active site inspections queued.");
             tvEmpty.setTextColor(getResources().getColor(R.color.text_secondary));
             tvEmpty.setPadding(16, 16, 16, 16);
             containerQueue.addView(tvEmpty);
-        } else {
-            for (int i = 0; i < history.length(); i++) {
-                try {
-                    final int index = i;
-                    JSONObject obj = history.getJSONObject(index);
-                    View itemView = LayoutInflater.from(this).inflate(R.layout.item_permit_history, containerQueue, false);
-
-                    TextView tvBusiness = itemView.findViewById(R.id.tv_history_business);
-                    TextView tvType = itemView.findViewById(R.id.tv_history_type);
-                    TextView tvAppNo = itemView.findViewById(R.id.tv_history_appno);
-                    TextView tvDate = itemView.findViewById(R.id.tv_history_date);
-                    TextView tvStatus = itemView.findViewById(R.id.tv_history_status);
-
-                    String business = obj.optString("businessName", "Business");
-                    String permitType = obj.optString("permitType", "Permit");
-                    String appNo = obj.optString("appNo", "VC-2025-000");
-                    String date = obj.optString("date", "Just now");
-                    String status = obj.optString("status", "Pending");
-
-                    if (tvBusiness != null) tvBusiness.setText(business);
-                    if (tvType != null) tvType.setText(permitType);
-                    if (tvAppNo != null) tvAppNo.setText("App No: " + appNo);
-                    if (tvDate != null) tvDate.setText("Submitted: " + date);
-                    if (tvStatus != null) tvStatus.setText("Inspection: " + status);
-
-                    itemView.setOnClickListener(v -> {
-                        new AlertDialog.Builder(this)
-                                .setTitle("Site Inspection Review")
-                                .setMessage("Establishment: " + business + "\nType: " + permitType + "\nApp No: " + appNo + "\n\nMark inspection result:")
-                                .setPositiveButton("Pass & Certify", (dialog, which) -> {
-                                    sessionManager.updatePermitStatus(index, "Inspected - Passed");
-                                    loadInspectorQueue();
-                                    showToast("Site inspection for '" + business + "' certified as PASSED!");
-                                })
-                                .setNegativeButton("Require Re-Inspection", (dialog, which) -> {
-                                    sessionManager.updatePermitStatus(index, "Re-Inspection Needed");
-                                    loadInspectorQueue();
-                                    showToast("Marked as requiring re-inspection.");
-                                })
-                                .setNeutralButton("Cancel", null)
-                                .show();
-                    });
-
-                    containerQueue.addView(itemView);
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
         }
     }
 
