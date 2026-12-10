@@ -7,6 +7,8 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.Map;
+
 public class UserSessionManager {
 
     private static final String PREF_NAME = "ValenciaPermitUserSession";
@@ -274,19 +276,82 @@ public class UserSessionManager {
     public void updatePermitStatus(int index, String newStatus) {
         try {
             SharedPreferences globalPref = context.getSharedPreferences("ValenciaPermitGlobalStore", Context.MODE_PRIVATE);
-            String role = getRole().toLowerCase();
-            String email = getEmail().toLowerCase().trim();
 
-            String targetKey = (role.contains("admin") || role.contains("inspector") || email.contains("admin") || email.contains("henry"))
-                    ? "permitApplicationHistory_all"
-                    : "permitHistory_" + email;
-
-            String historyStr = globalPref.getString(targetKey, "[]");
-            JSONArray array = new JSONArray(historyStr);
-            if (index >= 0 && index < array.length()) {
-                JSONObject obj = array.getJSONObject(index);
+            // 1. Update master list ("permitApplicationHistory_all") and get target appNo
+            String masterStr = globalPref.getString("permitApplicationHistory_all", "[]");
+            JSONArray masterArray = new JSONArray(masterStr);
+            String targetAppNo = null;
+            if (index >= 0 && index < masterArray.length()) {
+                JSONObject obj = masterArray.getJSONObject(index);
                 obj.put("status", newStatus);
-                globalPref.edit().putString(targetKey, array.toString()).apply();
+                targetAppNo = obj.optString("appNo", null);
+                globalPref.edit().putString("permitApplicationHistory_all", masterArray.toString()).apply();
+            }
+
+            // Fallback if index came from single list view
+            if (targetAppNo == null) {
+                String historyStr = globalPref.getString("permitApplicationHistory", "[]");
+                JSONArray array = new JSONArray(historyStr);
+                if (index >= 0 && index < array.length()) {
+                    JSONObject obj = array.getJSONObject(index);
+                    obj.put("status", newStatus);
+                    targetAppNo = obj.optString("appNo", null);
+                    globalPref.edit().putString("permitApplicationHistory", array.toString()).apply();
+                }
+            }
+
+            // 2. Synchronize status update across ALL lists (master, legacy global, and per-citizen permitHistory_*)
+            if (targetAppNo != null) {
+                // Update legacy global
+                String legacyStr = globalPref.getString("permitApplicationHistory", "[]");
+                JSONArray legacyArray = new JSONArray(legacyStr);
+                boolean legModified = false;
+                for (int i = 0; i < legacyArray.length(); i++) {
+                    JSONObject obj = legacyArray.getJSONObject(i);
+                    if (obj.optString("appNo", "").equals(targetAppNo)) {
+                        obj.put("status", newStatus);
+                        legModified = true;
+                    }
+                }
+                if (legModified) {
+                    globalPref.edit().putString("permitApplicationHistory", legacyArray.toString()).apply();
+                }
+
+                // Update master all
+                String mastStr2 = globalPref.getString("permitApplicationHistory_all", "[]");
+                JSONArray mastArray2 = new JSONArray(mastStr2);
+                boolean mastModified = false;
+                for (int i = 0; i < mastArray2.length(); i++) {
+                    JSONObject obj = mastArray2.getJSONObject(i);
+                    if (obj.optString("appNo", "").equals(targetAppNo)) {
+                        obj.put("status", newStatus);
+                        mastModified = true;
+                    }
+                }
+                if (mastModified) {
+                    globalPref.edit().putString("permitApplicationHistory_all", mastArray2.toString()).apply();
+                }
+
+                // Update all per-citizen keys
+                Map<String, ?> allEntries = globalPref.getAll();
+                for (Map.Entry<String, ?> entry : allEntries.entrySet()) {
+                    String key = entry.getKey();
+                    if (key.startsWith("permitHistory_")) {
+                        String citStr = globalPref.getString(key, "[]");
+                        JSONArray citArray = new JSONArray(citStr);
+                        boolean citModified = false;
+                        for (int i = 0; i < citArray.length(); i++) {
+                            JSONObject obj = citArray.getJSONObject(i);
+                            if (obj.optString("appNo", "").equals(targetAppNo)) {
+                                obj.put("status", newStatus);
+                                citModified = true;
+                            }
+                        }
+                        if (citModified) {
+                            globalPref.edit().putString(key, citArray.toString()).apply();
+                        }
+                    }
+                }
             }
         } catch (JSONException e) {
             e.printStackTrace();
