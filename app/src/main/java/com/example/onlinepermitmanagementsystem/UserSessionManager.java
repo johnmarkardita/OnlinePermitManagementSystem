@@ -31,9 +31,11 @@ public class UserSessionManager {
     private static final String KEY_HAS_SUBMITTED_PERMIT = "hasSubmittedPermit";
 
     private final SharedPreferences pref;
+    private final Context context;
 
     public UserSessionManager(Context context) {
-        pref = context.getApplicationContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        this.context = context.getApplicationContext();
+        this.pref = this.context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
     }
 
     public void saveUserFullSession(String name, String email, String phone, String dob, String civilStatus,
@@ -164,7 +166,8 @@ public class UserSessionManager {
 
     public void addPermitApplication(String businessName, String permitType, String appNo, String date, String status) {
         try {
-            String historyStr = pref.getString("permitApplicationHistory", "[]");
+            SharedPreferences globalPref = context.getSharedPreferences("ValenciaPermitGlobalStore", Context.MODE_PRIVATE);
+            String historyStr = globalPref.getString("permitApplicationHistory", "[]");
             JSONArray array = new JSONArray(historyStr);
 
             JSONObject obj = new JSONObject();
@@ -181,7 +184,7 @@ public class UserSessionManager {
                 newArray.put(array.get(i));
             }
 
-            pref.edit().putString("permitApplicationHistory", newArray.toString()).apply();
+            globalPref.edit().putString("permitApplicationHistory", newArray.toString()).apply();
             saveSubmittedPermit(businessName, permitType, appNo, date);
         } catch (JSONException e) {
             e.printStackTrace();
@@ -190,7 +193,8 @@ public class UserSessionManager {
 
     public JSONArray getPermitHistory() {
         try {
-            String historyStr = pref.getString("permitApplicationHistory", "[]");
+            SharedPreferences globalPref = context.getSharedPreferences("ValenciaPermitGlobalStore", Context.MODE_PRIVATE);
+            String historyStr = globalPref.getString("permitApplicationHistory", "[]");
             JSONArray array = new JSONArray(historyStr);
             if (array.length() == 0 && hasSubmittedPermit()) {
                 JSONObject obj = new JSONObject();
@@ -209,12 +213,13 @@ public class UserSessionManager {
 
     public void updatePermitStatus(int index, String newStatus) {
         try {
-            String historyStr = pref.getString("permitApplicationHistory", "[]");
+            SharedPreferences globalPref = context.getSharedPreferences("ValenciaPermitGlobalStore", Context.MODE_PRIVATE);
+            String historyStr = globalPref.getString("permitApplicationHistory", "[]");
             JSONArray array = new JSONArray(historyStr);
             if (index >= 0 && index < array.length()) {
                 JSONObject obj = array.getJSONObject(index);
                 obj.put("status", newStatus);
-                pref.edit().putString("permitApplicationHistory", array.toString()).apply();
+                globalPref.edit().putString("permitApplicationHistory", array.toString()).apply();
             }
         } catch (JSONException e) {
             e.printStackTrace();
