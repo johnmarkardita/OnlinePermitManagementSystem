@@ -15,6 +15,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -47,20 +49,36 @@ public class AdminMainActivity extends AppCompatActivity {
         findViewById(R.id.btn_admin_logout).setOnClickListener(v -> performSignOut());
         findViewById(R.id.btn_admin_menu).setOnClickListener(v -> showToast("LGU Admin Portal • Authorized Access Only"));
 
-        findViewById(R.id.btn_admin_manage_permits).setOnClickListener(v -> {
-            showToast("Reviewing active permit queue");
-            loadAdminData();
-        });
-
-        findViewById(R.id.btn_admin_inspectors).setOnClickListener(v -> {
-            showToast("Managing City Inspectors Directory");
-        });
-
-        findViewById(R.id.btn_admin_analytics).setOnClickListener(v -> {
-            showToast("Loading LGU Revenue & Analytics Reports");
-        });
+        findViewById(R.id.btn_admin_manage_permits).setOnClickListener(v -> showManagePermitsDialog());
+        findViewById(R.id.btn_admin_inspectors).setOnClickListener(v -> showInspectorsDialog());
+        findViewById(R.id.btn_admin_analytics).setOnClickListener(v -> showAnalyticsDialog());
 
         loadAdminData();
+    }
+
+    private void showManagePermitsDialog() {
+        new AlertDialog.Builder(this)
+                .setTitle("Manage & Review Permit Applications")
+                .setMessage("Review all active permit applications from the queue below. Tap any application card to inspect details and approve or reject submissions.")
+                .setPositiveButton("OK", null)
+                .show();
+    }
+
+    private void showInspectorsDialog() {
+        new AlertDialog.Builder(this)
+                .setTitle("City Inspector Directory")
+                .setMessage("Authorized LGU Inspectors:\n\n• Engr. Henry Curtis\n  Building Inspector (₱450 / inspection)\n\n• Engr. Michael Harvey\n  Electrical Inspector (₱550 / inspection)\n\n• Arch. Craig Arnold\n  Zoning Administrator (₱400 / inspection)\n\n• Engr. Ortiz Wheeler\n  Sanitary Inspector (₱600 / inspection)\n\n• Engr. Curtis Michael\n  Fire Safety Officer (₱450 / inspection)")
+                .setPositiveButton("Close", null)
+                .show();
+    }
+
+    private void showAnalyticsDialog() {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        View view = LayoutInflater.from(this).inflate(R.layout.dialog_analytics_dashboard, null);
+        dialog.setContentView(view);
+
+        view.findViewById(R.id.btn_close_analytics).setOnClickListener(v -> dialog.dismiss());
+        dialog.show();
     }
 
     private void loadAdminData() {
