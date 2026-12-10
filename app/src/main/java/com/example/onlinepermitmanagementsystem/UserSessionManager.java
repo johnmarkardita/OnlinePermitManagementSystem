@@ -20,6 +20,11 @@ public class UserSessionManager {
     private static final String KEY_TIN = "userTin";
     private static final String KEY_DTI = "userDti";
     private static final String KEY_TAX_CLEARANCE = "userTaxClearance";
+    private static final String KEY_SUBMITTED_BUSINESS_NAME = "submittedBusinessName";
+    private static final String KEY_SUBMITTED_PERMIT_TYPE = "submittedPermitType";
+    private static final String KEY_SUBMITTED_APP_NO = "submittedAppNo";
+    private static final String KEY_SUBMITTED_DATE = "submittedDate";
+    private static final String KEY_HAS_SUBMITTED_PERMIT = "hasSubmittedPermit";
 
     private final SharedPreferences pref;
 
@@ -121,6 +126,36 @@ public class UserSessionManager {
 
     public String getTaxClearance() {
         return pref.getString(KEY_TAX_CLEARANCE, "TC-2025-00482");
+    }
+
+    public void saveSubmittedPermit(String businessName, String permitType, String appNo, String date) {
+        pref.edit()
+                .putBoolean(KEY_HAS_SUBMITTED_PERMIT, true)
+                .putString(KEY_SUBMITTED_BUSINESS_NAME, businessName)
+                .putString(KEY_SUBMITTED_PERMIT_TYPE, permitType)
+                .putString(KEY_SUBMITTED_APP_NO, appNo)
+                .putString(KEY_SUBMITTED_DATE, date)
+                .apply();
+    }
+
+    public boolean hasSubmittedPermit() {
+        return pref.getBoolean(KEY_HAS_SUBMITTED_PERMIT, false);
+    }
+
+    public String getSubmittedBusinessName() {
+        return pref.getString(KEY_SUBMITTED_BUSINESS_NAME, "Valencia Fresh Mart");
+    }
+
+    public String getSubmittedPermitType() {
+        return pref.getString(KEY_SUBMITTED_PERMIT_TYPE, "Business Permit Renewal");
+    }
+
+    public String getSubmittedAppNo() {
+        return pref.getString(KEY_SUBMITTED_APP_NO, "VC-2025-089");
+    }
+
+    public String getSubmittedDate() {
+        return pref.getString(KEY_SUBMITTED_DATE, "Feb 20, 2025");
     }
 
     public void logoutUser() {

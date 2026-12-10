@@ -16,6 +16,7 @@
         android:textStyle="bold" />
 
     <TextView
+        android:id="@+id/tv_permit_subtitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"

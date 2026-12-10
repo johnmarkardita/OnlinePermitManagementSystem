@@ -28,6 +28,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -473,6 +474,7 @@ public class MainActivity extends AppCompatActivity {
 
         EditText etApplicant = view.findViewById(R.id.et_applicant_name);
         EditText etBusiness = view.findViewById(R.id.et_business_name);
+        RadioGroup rgPermitType = view.findViewById(R.id.rg_permit_type);
         Button btnSubmit = view.findViewById(R.id.btn_submit_request);
         Button btnCancel = view.findViewById(R.id.btn_cancel_request);
 
@@ -486,11 +488,23 @@ public class MainActivity extends AppCompatActivity {
                 String applicant = etApplicant != null ? etApplicant.getText().toString().trim() : "";
                 String business = etBusiness != null ? etBusiness.getText().toString().trim() : "";
 
+                String permitType = "Business Permit Renewal";
+                if (rgPermitType != null) {
+                    int checkedId = rgPermitType.getCheckedRadioButtonId();
+                    if (checkedId == R.id.rb_building) permitType = "Building Construction Permit";
+                    else if (checkedId == R.id.rb_zoning) permitType = "Zoning & Locational Clearance";
+                }
+
                 if (business.isEmpty()) {
                     showToast("Please enter business or structure name");
                 } else {
+                    String appNo = "VC-2025-" + (10000 + new Random().nextInt(90000));
+                    if (sessionManager != null) {
+                        sessionManager.saveSubmittedPermit(business, permitType, appNo, "Just now");
+                    }
                     showToast("Application for '" + business + "' submitted successfully!");
                     dialog.dismiss();
+                    showPermitProgressDialog();
                 }
             });
         }
@@ -535,6 +549,11 @@ public class MainActivity extends AppCompatActivity {
         BottomSheetDialog dialog = new BottomSheetDialog(this);
         View view = LayoutInflater.from(this).inflate(R.layout.dialog_permit_progress, null);
         dialog.setContentView(view);
+
+        TextView tvSubtitle = view.findViewById(R.id.tv_permit_subtitle);
+        if (tvSubtitle != null && sessionManager != null && sessionManager.hasSubmittedPermit()) {
+            tvSubtitle.setText(sessionManager.getSubmittedPermitType() + " (" + sessionManager.getSubmittedBusinessName() + ") • #" + sessionManager.getSubmittedAppNo());
+        }
 
         view.findViewById(R.id.btn_close_progress).setOnClickListener(v -> dialog.dismiss());
         dialog.show();
