@@ -56,6 +56,25 @@ public class UserDatabaseManager {
                     "inspector123"
             ));
         }
+
+        if (!pref.contains("admin@valenciacity.gov.ph")) {
+            saveAccount(new UserAccount(
+                    "Valencia Super Administrator",
+                    "admin@valenciacity.gov.ph",
+                    "+63 917 000 0000",
+                    "Jan 01, 1980",
+                    "Single",
+                    "Super Administrator",
+                    "VC-ADMIN-001",
+                    "Valencia City Hall, Poblacion, Valencia City",
+                    "LGU Administration Office",
+                    "City Hall, Valencia City",
+                    "000-000-000-000",
+                    "LGU-2025-000",
+                    "TC-2025-00000",
+                    "admin123"
+            ));
+        }
     }
 
     public void saveAccount(UserAccount account) {

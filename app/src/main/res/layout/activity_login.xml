@@ -266,10 +266,10 @@
                         style="?attr/materialButtonOutlinedStyle"
                         android:layout_width="0dp"
                         android:layout_height="40dp"
-                        android:layout_marginEnd="6dp"
+                        android:layout_marginEnd="4dp"
                         android:layout_weight="1"
                         android:padding="0dp"
-                        android:text="Demo Citizen"
+                        android:text="Citizen"
                         android:textColor="@color/accent_blue"
                         android:textSize="11sp"
                         app:cornerRadius="12dp" />
@@ -279,11 +279,25 @@
                         style="?attr/materialButtonOutlinedStyle"
                         android:layout_width="0dp"
                         android:layout_height="40dp"
-                        android:layout_marginStart="6dp"
+                        android:layout_marginStart="4dp"
+                        android:layout_marginEnd="4dp"
                         android:layout_weight="1"
                         android:padding="0dp"
-                        android:text="Demo Inspector"
+                        android:text="Inspector"
                         android:textColor="@color/accent_blue"
+                        android:textSize="11sp"
+                        app:cornerRadius="12dp" />
+
+                    <Button
+                        android:id="@+id/btn_demo_admin"
+                        style="?attr/materialButtonOutlinedStyle"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:padding="0dp"
+                        android:text="Admin"
+                        android:textColor="#C62828"
                         android:textSize="11sp"
                         app:cornerRadius="12dp" />
                 </LinearLayout>

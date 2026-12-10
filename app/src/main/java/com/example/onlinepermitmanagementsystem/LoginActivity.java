@@ -44,6 +44,7 @@ public class LoginActivity extends AppCompatActivity {
         Button btnSubmit = findViewById(R.id.btn_login_submit);
         Button btnDemoCitizen = findViewById(R.id.btn_demo_citizen);
         Button btnDemoInspector = findViewById(R.id.btn_demo_inspector);
+        Button btnDemoAdmin = findViewById(R.id.btn_demo_admin);
         TextView btnForgotPassword = findViewById(R.id.btn_forgot_password);
         TextView btnRegister = findViewById(R.id.btn_register);
 
@@ -57,6 +58,10 @@ public class LoginActivity extends AppCompatActivity {
 
         if (btnDemoInspector != null) {
             btnDemoInspector.setOnClickListener(v -> loginWithDemoAccount("henry.curtis@valencia.gov.ph"));
+        }
+
+        if (btnDemoAdmin != null) {
+            btnDemoAdmin.setOnClickListener(v -> loginWithDemoAccount("admin@valenciacity.gov.ph"));
         }
 
         if (btnForgotPassword != null) {
@@ -154,7 +159,15 @@ public class LoginActivity extends AppCompatActivity {
 
     private void navigateToDashboard(String userName) {
         Toast.makeText(this, "Welcome, " + userName + "!", Toast.LENGTH_SHORT).show();
-        Intent intent = new Intent(this, MainActivity.class);
+        Intent intent;
+        String email = sessionManager != null ? sessionManager.getEmail() : "";
+        String role = sessionManager != null ? sessionManager.getRole() : "";
+
+        if (email.equalsIgnoreCase("admin@valenciacity.gov.ph") || role.toLowerCase().contains("admin") || role.toLowerCase().contains("administrator")) {
+            intent = new Intent(this, AdminMainActivity.class);
+        } else {
+            intent = new Intent(this, MainActivity.class);
+        }
         startActivity(intent);
         finish();
     }
