@@ -47,7 +47,17 @@ public class AdminMainActivity extends AppCompatActivity {
         containerApplications = findViewById(R.id.container_admin_applications);
 
         findViewById(R.id.btn_admin_logout).setOnClickListener(v -> performSignOut());
-        findViewById(R.id.btn_admin_menu).setOnClickListener(v -> showToast("LGU Admin Portal • Authorized Access Only"));
+        findViewById(R.id.btn_admin_menu).setOnClickListener(v -> {
+            new AlertDialog.Builder(this)
+                    .setTitle("LGU Admin Navigation")
+                    .setMessage("Authorized Administrator Access\n\nWould you like to access the LGU Citizen Portal view?")
+                    .setPositiveButton("Open LGU Citizen Portal", (dialog, which) -> {
+                        Intent intent = new Intent(this, MainActivity.class);
+                        startActivity(intent);
+                    })
+                    .setNegativeButton("Cancel", null)
+                    .show();
+        });
 
         findViewById(R.id.btn_admin_manage_permits).setOnClickListener(v -> showManagePermitsDialog());
         findViewById(R.id.btn_admin_inspectors).setOnClickListener(v -> showInspectorsDialog());
