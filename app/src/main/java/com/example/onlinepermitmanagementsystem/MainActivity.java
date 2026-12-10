@@ -10,6 +10,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -25,6 +26,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -500,7 +504,7 @@ public class MainActivity extends AppCompatActivity {
                 } else {
                     String appNo = "VC-2025-" + (10000 + new Random().nextInt(90000));
                     if (sessionManager != null) {
-                        sessionManager.saveSubmittedPermit(business, permitType, appNo, "Just now");
+                        sessionManager.addPermitApplication(business, permitType, appNo, "Just now", "Pending");
                     }
                     showToast("Application for '" + business + "' submitted successfully!");
                     dialog.dismiss();
@@ -550,9 +554,40 @@ public class MainActivity extends AppCompatActivity {
         View view = LayoutInflater.from(this).inflate(R.layout.dialog_permit_progress, null);
         dialog.setContentView(view);
 
-        TextView tvSubtitle = view.findViewById(R.id.tv_permit_subtitle);
-        if (tvSubtitle != null && sessionManager != null && sessionManager.hasSubmittedPermit()) {
-            tvSubtitle.setText(sessionManager.getSubmittedPermitType() + " (" + sessionManager.getSubmittedBusinessName() + ") • #" + sessionManager.getSubmittedAppNo());
+        LinearLayout containerHistory = view.findViewById(R.id.container_application_history);
+        if (containerHistory != null && sessionManager != null) {
+            containerHistory.removeAllViews();
+            JSONArray history = sessionManager.getPermitHistory();
+            if (history.length() == 0) {
+                TextView tvEmpty = new TextView(this);
+                tvEmpty.setText("No permit applications submitted yet.");
+                tvEmpty.setTextColor(getResources().getColor(R.color.text_secondary));
+                tvEmpty.setPadding(16, 16, 16, 16);
+                containerHistory.addView(tvEmpty);
+            } else {
+                for (int i = 0; i < history.length(); i++) {
+                    try {
+                        JSONObject obj = history.getJSONObject(i);
+                        View itemView = LayoutInflater.from(this).inflate(R.layout.item_permit_history, containerHistory, false);
+
+                        TextView tvBusiness = itemView.findViewById(R.id.tv_history_business);
+                        TextView tvType = itemView.findViewById(R.id.tv_history_type);
+                        TextView tvAppNo = itemView.findViewById(R.id.tv_history_appno);
+                        TextView tvDate = itemView.findViewById(R.id.tv_history_date);
+                        TextView tvStatus = itemView.findViewById(R.id.tv_history_status);
+
+                        if (tvBusiness != null) tvBusiness.setText(obj.optString("businessName", "Business"));
+                        if (tvType != null) tvType.setText(obj.optString("permitType", "Permit"));
+                        if (tvAppNo != null) tvAppNo.setText("App No: " + obj.optString("appNo", "VC-2025-000"));
+                        if (tvDate != null) tvDate.setText("Submitted: " + obj.optString("date", "Just now"));
+                        if (tvStatus != null) tvStatus.setText(obj.optString("status", "Pending"));
+
+                        containerHistory.addView(itemView);
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                }
+            }
         }
 
         view.findViewById(R.id.btn_close_progress).setOnClickListener(v -> dialog.dismiss());

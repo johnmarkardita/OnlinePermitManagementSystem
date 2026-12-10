@@ -3,6 +3,10 @@ package com.example.onlinepermitmanagementsystem;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
 public class UserSessionManager {
 
     private static final String PREF_NAME = "ValenciaPermitUserSession";
@@ -156,6 +160,51 @@ public class UserSessionManager {
 
     public String getSubmittedDate() {
         return pref.getString(KEY_SUBMITTED_DATE, "Feb 20, 2025");
+    }
+
+    public void addPermitApplication(String businessName, String permitType, String appNo, String date, String status) {
+        try {
+            String historyStr = pref.getString("permitApplicationHistory", "[]");
+            JSONArray array = new JSONArray(historyStr);
+
+            JSONObject obj = new JSONObject();
+            obj.put("businessName", businessName);
+            obj.put("permitType", permitType);
+            obj.put("appNo", appNo);
+            obj.put("date", date);
+            obj.put("status", status);
+
+            // Put new item at the beginning
+            JSONArray newArray = new JSONArray();
+            newArray.put(obj);
+            for (int i = 0; i < array.length(); i++) {
+                newArray.put(array.get(i));
+            }
+
+            pref.edit().putString("permitApplicationHistory", newArray.toString()).apply();
+            saveSubmittedPermit(businessName, permitType, appNo, date);
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public JSONArray getPermitHistory() {
+        try {
+            String historyStr = pref.getString("permitApplicationHistory", "[]");
+            JSONArray array = new JSONArray(historyStr);
+            if (array.length() == 0 && hasSubmittedPermit()) {
+                JSONObject obj = new JSONObject();
+                obj.put("businessName", getSubmittedBusinessName());
+                obj.put("permitType", getSubmittedPermitType());
+                obj.put("appNo", getSubmittedAppNo());
+                obj.put("date", getSubmittedDate());
+                obj.put("status", "Under Review");
+                array.put(obj);
+            }
+            return array;
+        } catch (JSONException e) {
+            return new JSONArray();
+        }
     }
 
     public void logoutUser() {
