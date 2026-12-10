@@ -52,6 +52,28 @@ public class InspectorMainActivity extends AppCompatActivity {
 
         JSONArray history = sessionManager.getPermitHistory();
         int activeCount = 0;
+        int completedCount = 0;
+
+        for (int i = 0; i < history.length(); i++) {
+            try {
+                JSONObject obj = history.getJSONObject(i);
+                String status = obj.optString("status", "Pending");
+                if (status.equalsIgnoreCase("Accepted") ||
+                    status.equalsIgnoreCase("Approved") ||
+                    status.equalsIgnoreCase("Inspected - Passed")) {
+                    completedCount++;
+                } else {
+                    activeCount++;
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+
+        TextView tvScheduled = findViewById(R.id.tv_inspector_scheduled);
+        TextView tvCompleted = findViewById(R.id.tv_inspector_completed);
+        if (tvScheduled != null) tvScheduled.setText(String.valueOf(activeCount));
+        if (tvCompleted != null) tvCompleted.setText(String.valueOf(completedCount));
 
         for (int i = 0; i < history.length(); i++) {
             try {
@@ -66,7 +88,6 @@ public class InspectorMainActivity extends AppCompatActivity {
                     continue;
                 }
 
-                activeCount++;
                 View itemView = LayoutInflater.from(this).inflate(R.layout.item_permit_history, containerQueue, false);
 
                 TextView tvBusiness = itemView.findViewById(R.id.tv_history_business);

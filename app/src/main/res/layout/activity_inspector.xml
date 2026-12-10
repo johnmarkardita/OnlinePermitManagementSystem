@@ -129,9 +129,10 @@
                             android:orientation="vertical">
 
                             <TextView
+                                android:id="@+id/tv_inspector_scheduled"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="2"
+                                android:text="0"
                                 android:textColor="#E65100"
                                 android:textSize="22sp"
                                 android:textStyle="bold" />
@@ -153,9 +154,10 @@
                             android:orientation="vertical">
 
                             <TextView
+                                android:id="@+id/tv_inspector_completed"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="5"
+                                android:text="0"
                                 android:textColor="@color/accent_green"
                                 android:textSize="22sp"
                                 android:textStyle="bold" />
