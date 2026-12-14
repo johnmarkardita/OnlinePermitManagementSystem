@@ -147,7 +147,14 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void loadDashboardHistory() {
-        LinearLayout containerHistory = findViewById(R.id.container_dashboard_history);
+        if (viewFlipper != null) {
+            viewFlipper.getCurrentView(); // Ensure child view is inflated
+        }
+        View dashboardView = viewFlipper != null ? viewFlipper.getChildAt(0) : null;
+        LinearLayout containerHistory = dashboardView != null ? dashboardView.findViewById(R.id.container_dashboard_history) : null;
+        if (containerHistory == null) {
+            containerHistory = findViewById(R.id.container_dashboard_history);
+        }
         if (containerHistory != null && sessionManager != null) {
             containerHistory.removeAllViews();
             JSONArray history = sessionManager.getPermitHistory();
