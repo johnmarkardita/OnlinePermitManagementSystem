@@ -361,4 +361,70 @@ public class UserSessionManager {
     public void logoutUser() {
         pref.edit().clear().apply();
     }
+
+    public void savePermitAssessment(String appNo, String newStatus, String maintenanceState, boolean electrical, boolean water, boolean fire, String notes) {
+        try {
+            SharedPreferences globalPref = context.getSharedPreferences("ValenciaPermitGlobalStore", Context.MODE_PRIVATE);
+
+            // 1. Update master list ("permitApplicationHistory_all")
+            String masterStr = globalPref.getString("permitApplicationHistory_all", "[]");
+            JSONArray masterArray = new JSONArray(masterStr);
+            for (int i = 0; i < masterArray.length(); i++) {
+                JSONObject obj = masterArray.getJSONObject(i);
+                if (obj.optString("appNo", "").equals(appNo)) {
+                    obj.put("status", newStatus);
+                    obj.put("maintenanceState", maintenanceState);
+                    obj.put("electricalPass", electrical);
+                    obj.put("waterPass", water);
+                    obj.put("firePass", fire);
+                    obj.put("inspectorNotes", notes);
+                }
+            }
+            globalPref.edit().putString("permitApplicationHistory_all", masterArray.toString()).apply();
+
+            // 2. Update legacy global ("permitApplicationHistory")
+            String legacyStr = globalPref.getString("permitApplicationHistory", "[]");
+            JSONArray legacyArray = new JSONArray(legacyStr);
+            for (int i = 0; i < legacyArray.length(); i++) {
+                JSONObject obj = legacyArray.getJSONObject(i);
+                if (obj.optString("appNo", "").equals(appNo)) {
+                    obj.put("status", newStatus);
+                    obj.put("maintenanceState", maintenanceState);
+                    obj.put("electricalPass", electrical);
+                    obj.put("waterPass", water);
+                    obj.put("firePass", fire);
+                    obj.put("inspectorNotes", notes);
+                }
+            }
+            globalPref.edit().putString("permitApplicationHistory", legacyArray.toString()).apply();
+
+            // 3. Update all per-citizen keys ("permitHistory_*")
+            Map<String, ?> allEntries = globalPref.getAll();
+            for (Map.Entry<String, ?> entry : allEntries.entrySet()) {
+                String key = entry.getKey();
+                if (key.startsWith("permitHistory_")) {
+                    String citStr = globalPref.getString(key, "[]");
+                    JSONArray citArray = new JSONArray(citStr);
+                    boolean modified = false;
+                    for (int i = 0; i < citArray.length(); i++) {
+                        JSONObject obj = citArray.getJSONObject(i);
+                        if (obj.optString("appNo", "").equals(appNo)) {
+                            obj.put("status", newStatus);
+                            obj.put("maintenanceState", maintenanceState);
+                            obj.put("electricalPass", electrical);
+                            obj.put("waterPass", water);
+                            obj.put("firePass", fire);
+                            obj.put("inspectorNotes", notes);
+                            modified = true;
+                        }
+                    }
+                    if (modified) {
+                        globalPref.edit().putString(key, citArray.toString()).apply();
+                    }
+                }
+            }
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
+    }
 }

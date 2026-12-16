@@ -1,16 +1,23 @@
 package com.example.onlinepermitmanagementsystem;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -23,7 +30,7 @@ import org.json.JSONObject;
 public class AdminMainActivity extends AppCompatActivity {
 
     private UserSessionManager sessionManager;
-    private TextView tvStatPending, tvStatApproved, tvStatTotal;
+    private TextView tvStatPending, tvStatApproved, tvStatRejected, tvStatTotal;
     private LinearLayout containerApplications;
 
     @Override
@@ -43,6 +50,7 @@ public class AdminMainActivity extends AppCompatActivity {
 
         tvStatPending = findViewById(R.id.tv_stat_pending);
         tvStatApproved = findViewById(R.id.tv_stat_approved);
+        tvStatRejected = findViewById(R.id.tv_stat_rejected);
         tvStatTotal = findViewById(R.id.tv_stat_total);
         containerApplications = findViewById(R.id.container_admin_applications);
 
@@ -98,13 +106,16 @@ public class AdminMainActivity extends AppCompatActivity {
         int total = history.length();
         int pending = 0;
         int approved = 0;
+        int rejected = 0;
 
         for (int i = 0; i < total; i++) {
             try {
                 JSONObject obj = history.getJSONObject(i);
                 String status = obj.optString("status", "Pending");
-                if (status.equalsIgnoreCase("Accepted") || status.equalsIgnoreCase("Approved")) {
+                if (status.equalsIgnoreCase("Accepted") || status.equalsIgnoreCase("Approved") || status.equalsIgnoreCase("Inspected - Passed")) {
                     approved++;
+                } else if (status.equalsIgnoreCase("Rejected")) {
+                    rejected++;
                 } else {
                     pending++;
                 }
@@ -115,6 +126,7 @@ public class AdminMainActivity extends AppCompatActivity {
 
         if (tvStatPending != null) tvStatPending.setText(String.valueOf(pending));
         if (tvStatApproved != null) tvStatApproved.setText(String.valueOf(approved));
+        if (tvStatRejected != null) tvStatRejected.setText(String.valueOf(rejected));
         if (tvStatTotal != null) tvStatTotal.setText(String.valueOf(total));
 
         if (containerApplications != null) {
@@ -151,33 +163,20 @@ public class AdminMainActivity extends AppCompatActivity {
 
                         if (tvStatus != null) {
                             tvStatus.setText(status);
-                            if (status.equalsIgnoreCase("Accepted") || status.equalsIgnoreCase("Approved")) {
+                            if (status.equalsIgnoreCase("Accepted") || status.equalsIgnoreCase("Approved") || status.equalsIgnoreCase("Inspected - Passed")) {
                                 tvStatus.setBackgroundResource(R.drawable.bg_green_banner);
-                                tvStatus.setTextColor(getResources().getColor(R.color.accent_green));
+                                tvStatus.setTextColor(ContextCompat.getColor(this, R.color.accent_green));
+                            } else if (status.equalsIgnoreCase("Rejected")) {
+                                tvStatus.setBackgroundResource(R.drawable.bg_amber_banner);
+                                tvStatus.setTextColor(Color.parseColor("#D32F2F"));
                             } else {
                                 tvStatus.setBackgroundResource(R.drawable.bg_amber_banner);
-                                tvStatus.setTextColor(getResources().getColor(R.color.navy_primary));
+                                tvStatus.setTextColor(ContextCompat.getColor(this, R.color.navy_primary));
                             }
                         }
 
-                        // Admin Action on Tap: Approve or Reject
-                        itemView.setOnClickListener(v -> {
-                            new AlertDialog.Builder(this)
-                                    .setTitle("Admin Permit Review")
-                                    .setMessage("Reviewing Application:\n\nBusiness: " + business + "\nType: " + permitType + "\nApp No: " + appNo + "\nCurrent Status: " + status + "\n\nSelect action:")
-                                    .setPositiveButton("Accept / Approve", (dialog, which) -> {
-                                        sessionManager.updatePermitStatus(index, "Accepted");
-                                        loadAdminData();
-                                        showToast("Application for '" + business + "' APPROVED by LGU Admin.");
-                                    })
-                                    .setNegativeButton("Reject", (dialog, which) -> {
-                                        sessionManager.updatePermitStatus(index, "Rejected");
-                                        loadAdminData();
-                                        showToast("Application for '" + business + "' REJECTED by LGU Admin.");
-                                    })
-                                    .setNeutralButton("Cancel", null)
-                                    .show();
-                        });
+                        // Admin Action on Tap: Review Application & Site Inspection Assessment Summary
+                        itemView.setOnClickListener(v -> showAdminReviewDialog(obj, index));
 
                         containerApplications.addView(itemView);
                     } catch (Exception e) {
@@ -186,6 +185,111 @@ public class AdminMainActivity extends AppCompatActivity {
                 }
             }
         }
+    }
+
+    private void showAdminReviewDialog(JSONObject obj, int index) {
+        if (obj == null) return;
+        String business = obj.optString("businessName", "Business");
+        String permitType = obj.optString("permitType", "Permit");
+        String appNo = obj.optString("appNo", "VC-2025-000");
+
+        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_site_inspection_review, null);
+
+        TextView tvReviewBusiness = dialogView.findViewById(R.id.tv_review_business);
+        TextView tvReviewPermitType = dialogView.findViewById(R.id.tv_review_permit_type);
+        TextView tvReviewAppNo = dialogView.findViewById(R.id.tv_review_app_no);
+
+        RadioButton rbGood = dialogView.findViewById(R.id.rb_maint_good);
+        RadioButton rbFair = dialogView.findViewById(R.id.rb_maint_fair);
+        RadioButton rbPoor = dialogView.findViewById(R.id.rb_maint_poor);
+
+        CheckBox cbElectrical = dialogView.findViewById(R.id.cb_electrical);
+        CheckBox cbWater = dialogView.findViewById(R.id.cb_water);
+        CheckBox cbFire = dialogView.findViewById(R.id.cb_fire);
+
+        EditText etNotes = dialogView.findViewById(R.id.et_inspector_notes);
+
+        Button btnAccept = dialogView.findViewById(R.id.btn_pass_certify);
+        Button btnReject = dialogView.findViewById(R.id.btn_require_reinspection);
+        Button btnCancel = dialogView.findViewById(R.id.btn_cancel_review);
+
+        if (tvReviewBusiness != null) tvReviewBusiness.setText(business);
+        if (tvReviewPermitType != null) tvReviewPermitType.setText(permitType + " (Status: " + obj.optString("status", "Pending") + ")");
+        if (tvReviewAppNo != null) tvReviewAppNo.setText("App No: " + appNo);
+
+        // Pre-fill inspection assessment summary if available
+        String savedMaint = obj.optString("maintenanceState", "");
+        if (savedMaint.contains("Fair")) {
+            if (rbFair != null) rbFair.setChecked(true);
+        } else if (savedMaint.contains("Poor")) {
+            if (rbPoor != null) rbPoor.setChecked(true);
+        } else {
+            if (rbGood != null) rbGood.setChecked(true);
+        }
+
+        if (cbElectrical != null) cbElectrical.setChecked(obj.optBoolean("electricalPass", false));
+        if (cbWater != null) cbWater.setChecked(obj.optBoolean("waterPass", false));
+        if (cbFire != null) cbFire.setChecked(obj.optBoolean("firePass", false));
+
+        String notes = obj.optString("inspectorNotes", "");
+        if (notes.trim().isEmpty()) {
+            notes = "None";
+        }
+        if (etNotes != null) etNotes.setText(notes);
+
+        // Disable all editing controls for Admin review
+        if (rbGood != null) rbGood.setEnabled(false);
+        if (rbFair != null) rbFair.setEnabled(false);
+        if (rbPoor != null) rbPoor.setEnabled(false);
+        if (cbElectrical != null) cbElectrical.setEnabled(false);
+        if (cbWater != null) cbWater.setEnabled(false);
+        if (cbFire != null) cbFire.setEnabled(false);
+        if (etNotes != null) {
+            etNotes.setEnabled(false);
+            etNotes.setFocusable(false);
+            etNotes.setFocusableInTouchMode(false);
+        }
+
+        // Configure Admin buttons
+        if (btnAccept != null) {
+            btnAccept.setText("Accept / Approve");
+            btnAccept.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.accent_green)));
+        }
+        if (btnReject != null) {
+            btnReject.setText("Reject");
+            btnReject.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#D32F2F")));
+        }
+        if (btnCancel != null) {
+            btnCancel.setText("Cancel");
+        }
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(dialogView)
+                .create();
+
+        if (btnCancel != null) {
+            btnCancel.setOnClickListener(v -> dialog.dismiss());
+        }
+
+        if (btnAccept != null) {
+            btnAccept.setOnClickListener(v -> {
+                sessionManager.updatePermitStatus(index, "Accepted");
+                dialog.dismiss();
+                loadAdminData();
+                showToast("Application for '" + business + "' APPROVED by LGU Admin.");
+            });
+        }
+
+        if (btnReject != null) {
+            btnReject.setOnClickListener(v -> {
+                sessionManager.updatePermitStatus(index, "Rejected");
+                dialog.dismiss();
+                loadAdminData();
+                showToast("Application for '" + business + "' REJECTED by LGU Admin.");
+            });
+        }
+
+        dialog.show();
     }
 
     private void performSignOut() {

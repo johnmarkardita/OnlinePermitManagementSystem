@@ -4,7 +4,11 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -79,8 +83,7 @@ public class InspectorMainActivity extends AppCompatActivity {
         // 1. Populate Active Queue
         for (int i = 0; i < history.length(); i++) {
             try {
-                final int index = i;
-                JSONObject obj = history.getJSONObject(index);
+                JSONObject obj = history.getJSONObject(i);
                 String status = obj.optString("status", "Pending");
 
                 if (status.equalsIgnoreCase("Accepted") ||
@@ -106,25 +109,18 @@ public class InspectorMainActivity extends AppCompatActivity {
                 if (tvType != null) tvType.setText(permitType);
                 if (tvAppNo != null) tvAppNo.setText("App No: " + appNo);
                 if (tvDate != null) tvDate.setText("Submitted: " + date);
-                if (tvStatus != null) tvStatus.setText("Inspection: " + status);
+                if (tvStatus != null) {
+                    if (status.equalsIgnoreCase("Re-Inspection Required") || status.equalsIgnoreCase("Re-Inspection Needed")) {
+                        tvStatus.setText("Re-Inspection Required");
+                        tvStatus.setBackgroundResource(R.drawable.bg_amber_banner);
+                        tvStatus.setTextColor(getResources().getColor(R.color.navy_primary));
+                    } else {
+                        tvStatus.setText("Inspection: " + status);
+                    }
+                }
 
-                itemView.setOnClickListener(v -> {
-                    new AlertDialog.Builder(this)
-                            .setTitle("Site Inspection Review")
-                            .setMessage("Establishment: " + business + "\nType: " + permitType + "\nApp No: " + appNo + "\n\nMark inspection result:")
-                            .setPositiveButton("Pass & Certify", (dialog, which) -> {
-                                sessionManager.updatePermitStatus(index, "Inspected - Passed");
-                                loadInspectorQueue();
-                                showToast("Site inspection for '" + business + "' certified as PASSED!");
-                            })
-                            .setNegativeButton("Require Re-Inspection", (dialog, which) -> {
-                                sessionManager.updatePermitStatus(index, "Re-Inspection Needed");
-                                loadInspectorQueue();
-                                showToast("Marked as requiring re-inspection.");
-                            })
-                            .setNeutralButton("Cancel", null)
-                            .show();
-                });
+                boolean isReadOnly = status.equalsIgnoreCase("Inspected - Passed") || status.equalsIgnoreCase("Accepted") || status.equalsIgnoreCase("Approved");
+                itemView.setOnClickListener(v -> showInspectionReviewDialog(obj, isReadOnly));
 
                 containerQueue.addView(itemView);
             } catch (Exception e) {
@@ -179,6 +175,9 @@ public class InspectorMainActivity extends AppCompatActivity {
                         tvStatus.setTextColor(getResources().getColor(R.color.accent_green));
                     }
 
+                    boolean isReadOnly = status.equalsIgnoreCase("Inspected - Passed") || status.equalsIgnoreCase("Accepted") || status.equalsIgnoreCase("Approved");
+                    itemView.setOnClickListener(v -> showInspectionReviewDialog(obj, isReadOnly));
+
                     containerHistory.addView(itemView);
                 } catch (Exception e) {
                     e.printStackTrace();
@@ -193,6 +192,138 @@ public class InspectorMainActivity extends AppCompatActivity {
                 containerHistory.addView(tvEmpty);
             }
         }
+    }
+
+    private void showInspectionReviewDialog(JSONObject obj, boolean isReadOnly) {
+        String business = obj.optString("businessName", "Business");
+        String permitType = obj.optString("permitType", "Permit");
+        String appNo = obj.optString("appNo", "VC-2025-000");
+
+        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_site_inspection_review, null);
+
+        TextView tvReviewBusiness = dialogView.findViewById(R.id.tv_review_business);
+        TextView tvReviewPermitType = dialogView.findViewById(R.id.tv_review_permit_type);
+        TextView tvReviewAppNo = dialogView.findViewById(R.id.tv_review_app_no);
+
+        RadioButton rbGood = dialogView.findViewById(R.id.rb_maint_good);
+        RadioButton rbFair = dialogView.findViewById(R.id.rb_maint_fair);
+        RadioButton rbPoor = dialogView.findViewById(R.id.rb_maint_poor);
+
+        CheckBox cbElectrical = dialogView.findViewById(R.id.cb_electrical);
+        CheckBox cbWater = dialogView.findViewById(R.id.cb_water);
+        CheckBox cbFire = dialogView.findViewById(R.id.cb_fire);
+
+        EditText etNotes = dialogView.findViewById(R.id.et_inspector_notes);
+
+        Button btnPassCertify = dialogView.findViewById(R.id.btn_pass_certify);
+        Button btnRequireReinspection = dialogView.findViewById(R.id.btn_require_reinspection);
+        Button btnCancelReview = dialogView.findViewById(R.id.btn_cancel_review);
+
+        if (tvReviewBusiness != null) tvReviewBusiness.setText(business);
+        if (tvReviewPermitType != null) tvReviewPermitType.setText(permitType + " (Status: " + obj.optString("status", "Pending") + ")");
+        if (tvReviewAppNo != null) tvReviewAppNo.setText("App No: " + appNo);
+
+        // Pre-fill if saved
+        String savedMaint = obj.optString("maintenanceState", "");
+        if (savedMaint.contains("Fair")) {
+            if (rbFair != null) rbFair.setChecked(true);
+        } else if (savedMaint.contains("Poor")) {
+            if (rbPoor != null) rbPoor.setChecked(true);
+        } else {
+            if (rbGood != null) rbGood.setChecked(true);
+        }
+
+        if (cbElectrical != null) cbElectrical.setChecked(obj.optBoolean("electricalPass", false));
+        if (cbWater != null) cbWater.setChecked(obj.optBoolean("waterPass", false));
+        if (cbFire != null) cbFire.setChecked(obj.optBoolean("firePass", false));
+
+        String notes = obj.optString("inspectorNotes", "");
+        if (notes.trim().isEmpty() && isReadOnly) {
+            notes = "None";
+        }
+        if (etNotes != null) etNotes.setText(notes);
+
+        if (isReadOnly) {
+            if (rbGood != null) rbGood.setEnabled(false);
+            if (rbFair != null) rbFair.setEnabled(false);
+            if (rbPoor != null) rbPoor.setEnabled(false);
+            if (cbElectrical != null) cbElectrical.setEnabled(false);
+            if (cbWater != null) cbWater.setEnabled(false);
+            if (cbFire != null) cbFire.setEnabled(false);
+            if (etNotes != null) {
+                etNotes.setEnabled(false);
+                etNotes.setFocusable(false);
+                etNotes.setFocusableInTouchMode(false);
+            }
+            if (btnPassCertify != null) btnPassCertify.setVisibility(View.GONE);
+            if (btnRequireReinspection != null) btnRequireReinspection.setVisibility(View.GONE);
+            if (btnCancelReview != null) {
+                btnCancelReview.setText("Close");
+            }
+        }
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(dialogView)
+                .create();
+
+        if (btnCancelReview != null) {
+            btnCancelReview.setOnClickListener(v -> dialog.dismiss());
+        }
+
+        if (!isReadOnly) {
+            if (btnPassCertify != null) {
+                btnPassCertify.setOnClickListener(v -> {
+                    boolean electrical = cbElectrical != null && cbElectrical.isChecked();
+                    boolean water = cbWater != null && cbWater.isChecked();
+                    boolean fire = cbFire != null && cbFire.isChecked();
+                    boolean isPoor = rbPoor != null && rbPoor.isChecked();
+
+                    if (!electrical || !water || !fire || isPoor) {
+                        new AlertDialog.Builder(this)
+                                .setTitle("Certification Blocked")
+                                .setMessage("Cannot certify: One or more facility standards failed or building state is Poor. Select 'Require Re-Inspection' instead.")
+                                .setPositiveButton("OK", null)
+                                .show();
+                        return;
+                    }
+
+                    String maintState = (rbFair != null && rbFair.isChecked()) ? "Fair / Needs Minor Repair" : "Good / Well-Maintained";
+                    String reviewNotes = etNotes != null ? etNotes.getText().toString().trim() : "";
+
+                    sessionManager.savePermitAssessment(appNo, "Inspected - Passed", maintState, electrical, water, fire, reviewNotes);
+                    dialog.dismiss();
+                    loadInspectorQueue();
+                    showToast("Site inspection for '" + business + "' certified as PASSED!");
+                });
+            }
+
+            if (btnRequireReinspection != null) {
+                btnRequireReinspection.setOnClickListener(v -> {
+                    String reviewNotes = etNotes != null ? etNotes.getText().toString().trim() : "";
+                    if (reviewNotes.isEmpty()) {
+                        if (etNotes != null) {
+                            etNotes.setError("Please specify findings or corrective instructions for re-inspection");
+                            etNotes.requestFocus();
+                        }
+                        showToast("Inspector Notes / Findings are mandatory for re-inspection.");
+                        return;
+                    }
+
+                    boolean electrical = cbElectrical != null && cbElectrical.isChecked();
+                    boolean water = cbWater != null && cbWater.isChecked();
+                    boolean fire = cbFire != null && cbFire.isChecked();
+                    boolean isPoor = rbPoor != null && rbPoor.isChecked();
+                    String maintState = isPoor ? "Poor / Hazardous" : ((rbFair != null && rbFair.isChecked()) ? "Fair / Needs Minor Repair" : "Good / Well-Maintained");
+
+                    sessionManager.savePermitAssessment(appNo, "Re-Inspection Required", maintState, electrical, water, fire, reviewNotes);
+                    dialog.dismiss();
+                    loadInspectorQueue();
+                    showToast("Marked as requiring re-inspection.");
+                });
+            }
+        }
+
+        dialog.show();
     }
 
     private void performSignOut() {
